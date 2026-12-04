@@ -1,0 +1,67 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'onbuy_listing_builder.py'
+      - 'requirements.txt'
+      - 'main onbuy file template.xlsx'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Build standalone Windows application
+        shell: pwsh
+        run: |
+          $args = @('--noconfirm', '--clean', '--onefile', '--windowed', '--name', 'OnBuy Listing Builder')
+          if (Test-Path 'main onbuy file template.xlsx') {
+            $args += @('--add-data', 'main onbuy file template.xlsx;.')
+          }
+          $args += 'onbuy_listing_builder.py'
+          & pyinstaller @args
+
+      - name: Package executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Copy-Item 'dist/OnBuy Listing Builder.exe' 'release/OnBuy Listing Builder.exe'
+          @'
+          OnBuy Listing Builder - Windows standalone application
+
+          1. Extract this package.
+          2. Double-click "OnBuy Listing Builder.exe".
+          3. Python does not need to be installed on your PC.
+          4. If the official workbook was not embedded at build time, use Browse
+             inside the app to select "main onbuy file template.xlsx".
+
+          The app is always-on-top. Clicking outside or switching applications
+          will not close it. Use the X button inside the app header to exit.
+          '@ | Set-Content 'release/README-INSTALL.txt'
+
+      - name: Upload downloadable EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnBuy-Listing-Builder-Windows
+          path: release/*
+          if-no-files-found: error
+          retention-days: 30
