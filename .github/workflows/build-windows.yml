@@ -30,15 +30,18 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Check Python syntax
+        run: python -m py_compile onbuy_listing_builder.py
+
       - name: Build standalone Windows application
         shell: pwsh
         run: |
-          $args = @('--noconfirm', '--clean', '--onefile', '--windowed', '--name', 'OnBuy Listing Builder')
+          $pyArgs = @('--noconfirm', '--clean', '--onefile', '--windowed', '--name', 'OnBuy Listing Builder')
           if (Test-Path 'main onbuy file template.xlsx') {
-            $args += @('--add-data', 'main onbuy file template.xlsx;.')
+            $pyArgs += @('--add-data', 'main onbuy file template.xlsx;.')
           }
-          $args += 'onbuy_listing_builder.py'
-          & pyinstaller @args
+          $pyArgs += 'onbuy_listing_builder.py'
+          python -m PyInstaller @pyArgs
 
       - name: Package executable
         shell: pwsh
