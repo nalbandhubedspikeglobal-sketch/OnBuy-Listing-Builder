@@ -9,6 +9,7 @@ on:
       - 'requirements.txt'
       - 'main onbuy file template.xlsx'
       - '.github/workflows/build-windows.yml'
+      - 'tests/**'
 
 permissions:
   contents: read
@@ -32,6 +33,9 @@ jobs:
 
       - name: Check Python syntax
         run: python -m py_compile onbuy_listing_builder.py
+
+      - name: Run parser regression tests
+        run: python -m unittest discover -s tests -v
 
       - name: Build standalone Windows application
         shell: pwsh
