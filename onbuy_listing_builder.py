@@ -10,6 +10,8 @@ CFG_DIR = Path(os.environ.get("APPDATA", str(Path.home()))) / "OnBuyListingBuild
 CFG_FILE = CFG_DIR / "window.json"
 APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 BUNDLED_TEMPLATE = Path(getattr(sys, "_MEIPASS", APP_DIR)) / "main onbuy file template.xlsx"
+if not BUNDLED_TEMPLATE.exists():
+    BUNDLED_TEMPLATE = APP_DIR / "main onbuy file template.xlsx"
 WORDS = ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"]
 ALIASES = {
     "sku":"SKU", "productname":"Product_Name", "mainproducttitle":"Product_Name",
